@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ЛР 5. Бинарное дерево поиска: обходы, вставка и удаление — стартовая заготовка.
+"""ЛР 5. Бинарное дерево поиска: обходы, вставка и удаление.
 
-Заготовка — это каркас, а не решение: заполните все TODO самостоятельно
-в соответствии с КИМ-05 и правилами использования генеративного ИИ
-(docs/ai-verification.md). Класс BST понадобится повторно в ДЗ 2
-(Cases/kim-02-bst-height-experiment.md) — держите его чистым и переносимым.
+Класс BST можно повторно использовать в ДЗ 2
+(Cases/kim-02-bst-height-experiment.md).
 
 Запуск: python lab05-bst-starter.py --variant N
 """
 from __future__ import annotations
 
 import argparse
+import math
 import random
 import statistics
 import sys
 import time
 import traceback
 from collections import deque
+from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # 1. Бинарное дерево поиска (реализуется вручную, без сторонних библиотек)
@@ -39,8 +39,8 @@ class BST:
     """Бинарное дерево поиска без дубликатов ключей.
 
     Инвариант: для каждого узла все ключи левого поддерева меньше key,
-    все ключи правого — больше. Ожидаемая сложность операций: TODO
-    (выразить через высоту h и обосновать в отчёте).
+    все ключи правого — больше. Вставка, поиск и удаление посещают
+    до O(h + 1) узлов при высоте h в рёбрах и используют O(1) памяти.
     """
 
     def __init__(self) -> None:
@@ -395,6 +395,22 @@ def check_delete_two_children() -> None:
                f"предшественником — {by_predecessor}")
 
 
+def check_bst_property(
+    node: Node | None, lower: int | None, upper: int | None, where: str
+) -> None:
+    """Проверяет строгие границы ключа, заданные всеми его предками."""
+    if node is None:
+        return
+
+    if lower is not None:
+        expect(lower < node.key, f"{where}: ключ {node.key} должен быть больше {lower}")
+    if upper is not None:
+        expect(node.key < upper, f"{where}: ключ {node.key} должен быть меньше {upper}")
+
+    check_bst_property(node.left, lower, node.key, where)
+    check_bst_property(node.right, node.key, upper, where)
+
+
 def check_against_reference() -> None:
     """Случайные команды insert/delete: после каждой in_order() совпадает с sorted(эталона)."""
     rng = random.Random(0)
@@ -411,10 +427,13 @@ def check_against_reference() -> None:
                 tree.delete(k)
                 etalon.discard(k)
                 op = f"delete({k})"
-            # Инвариант BST: in-order даёт строго возрастающую последовательность ключей
+            where = f"прогон {run}, команда №{step} {op}"
+            check_bst_property(tree.root, None, None, where)
+            expect_search(tree, k, k in etalon, where)
+            # sorted(set) проверяет строгий порядок и точный состав ключей.
             got = tree.in_order()
-            expect(got == sorted(etalon), f"прогон {run}, команда №{step} {op}: "
-                                          f"in_order() = {got}, эталон {sorted(etalon)}")
+            expected = sorted(etalon)
+            expect(got == expected, f"{where}: in_order() = {got}, эталон {expected}")
         where = f"прогон {run}, итоговое дерево"
         for k in range(-30, 31):
             expect_search(tree, k, k in etalon, where)
@@ -438,7 +457,7 @@ def self_check() -> None:
         ("высота и размер", check_height_size),
         ("удаление", check_delete),
         ("удаление узла с двумя детьми", check_delete_two_children),
-        ("сверка с эталоном set/sorted", check_against_reference),
+        ("инвариант BST и сверка с эталоном set/sorted", check_against_reference),
     )
     failed = 0
     print("self_check:")
@@ -447,7 +466,7 @@ def self_check() -> None:
             check()
         except NotImplementedError as err:
             where = traceback.extract_tb(err.__traceback__)[-1].name
-            print(f"  {name}: не реализовано — {where} (TODO)")
+            print(f"  {name}: не реализовано — {where}")
             failed += 1
         except SelfCheckError as err:
             print(f"  {name}: ОШИБКА — {err}")
@@ -458,8 +477,6 @@ def self_check() -> None:
             failed += 1
         else:
             print(f"  {name}: OK")
-    # TODO: добавить собственные проверки (например, инвариант BST после каждой
-    #       операции рекурсивной проверкой с границами) и описать их в отчёте.
     if failed:
         raise SystemExit(f"self_check: не пройдено разделов — {failed}; "
                          f"замеры выполняются только после всех проверок.")
@@ -486,16 +503,15 @@ def bench(fn) -> float:
     return statistics.median(times)
 
 
-def run_benchmarks(seed: int) -> None:
+def run_benchmarks(seed: int) -> dict[str, list[tuple[int, float]]]:
     """Сравнение времени QUERIES поисков в BST и в списке (оператор in)."""
     rng = random.Random(seed)
+    results = {"BST": [], "list (in)": []}
     print(f"{'n':>8} {'h(BST)':>7} {'t_bst, c':>10} {'t_list, c':>10}")
     for n in SIZES:
         keys = rng.sample(range(10 * n), n)   # случайные ключи без повторов
         queries = [rng.randint(0, 10 * n) for _ in range(QUERIES)]
-        tree = BST()
-        for k in keys:
-            tree.insert(k)
+        tree = build(keys)
 
         def search_bst() -> None:
             for q in queries:
@@ -505,12 +521,65 @@ def run_benchmarks(seed: int) -> None:
             for q in queries:
                 q in keys  # линейный поиск для сравнения
 
-        print(f"{n:>8} {tree.height():>7} "
-              f"{bench(search_bst):>10.6f} {bench(search_list):>10.6f}")
-    # TODO: оформить результаты таблицей/графиком в отчёте;
-    # TODO: сопоставить рост t_bst с высотой дерева, а t_list — с n;
-    # TODO: в отчёте объяснить деградацию BST на упорядоченных ключах
-    #       и гарантию высоты AVL-дерева (не более 1,44*log2(n)) — мостик к ДЗ 2.
+        t_bst = bench(search_bst)
+        t_list = bench(search_list)
+        results["BST"].append((n, t_bst))
+        results["list (in)"].append((n, t_list))
+        print(f"{n:>8} {tree.height():>7} {t_bst:>10.6f} {t_list:>10.6f}")
+    return results
+
+
+# ---------------------------------------------------------------------------
+# 4. Графики
+# ---------------------------------------------------------------------------
+
+
+def plot_results(results: dict[str, list[tuple[int, float]]], out_dir: Path) -> None:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib не установлен")
+        return
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    for name, points in results.items():
+        ns = [n for n, t in points]
+        ts = [t for n, t in points]
+        ax.plot(ns, ts, marker="o", label=name)
+
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlabel("Количество ключей n")
+    ax.set_ylabel("Время, с")
+    ax.set_title(f"Время {QUERIES} поисков в BST и списке")
+    ax.grid(True, which="both", linewidth=0.3)
+    ax.legend()
+
+    fig.tight_layout()
+    path = out_dir / "lab05_search.png"
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    print(f"График сохранён: {path.name}")
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    ns = [math.log2(n) for n, t in results["BST"]]
+    ts = [t for n, t in results["BST"]]
+    ax.plot(ns, ts, marker="o", label="BST")
+    ax.set_xlabel("log₂(n)")
+    ax.set_ylabel("Время, с")
+    ax.set_title(f"Время {QUERIES} поисков в BST")
+    ax.grid(True, linewidth=0.3)
+    ax.legend()
+
+    fig.tight_layout()
+    path = out_dir / "lab05_bst_log2.png"
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    print(f"График сохранён: {path.name}")
 
 
 def main() -> None:
@@ -520,7 +589,8 @@ def main() -> None:
     seed = 30 + args.variant  # seed по варианту — см. docs/reproducibility.md
     random.seed(seed)
     self_check()
-    run_benchmarks(seed)
+    results = run_benchmarks(seed)
+    plot_results(results, Path(__file__).resolve().parent / "graphs")
 
 
 if __name__ == "__main__":
