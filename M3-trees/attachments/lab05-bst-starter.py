@@ -48,13 +48,37 @@ class BST:
 
     def insert(self, key: int) -> None:
         """Вставка ключа; повторная вставка существующего ключа игнорируется."""
-        # TODO: спуск от корня до свободной позиции с сохранением инварианта
-        raise NotImplementedError
+        if self.root is None:
+            self.root = Node(key)
+            return
+
+        current = self.root
+        while current is not None:
+            if key == current.key:
+                return
+            elif key < current.key:
+                if current.left is None:
+                    current.left = Node(key)
+                    return
+                current = current.left
+            else:
+                if current.right is None:
+                    current.right = Node(key)
+                    return
+                current = current.right
 
     def search(self, key: int) -> bool:
         """Возвращает True, если ключ есть в дереве."""
-        # TODO: спуск от корня со сравнением ключей
-        raise NotImplementedError
+        current = self.root
+
+        while current is not None:
+            if key == current.key:
+                return True
+            elif key < current.key:
+                current = current.left
+            else:
+                current = current.right
+        return False
 
     def delete(self, key: int) -> None:
         """Удаление ключа. Обработать три случая:
@@ -65,30 +89,125 @@ class BST:
            поддерева) и удалить преемника из правого поддерева.
         Отсутствующий ключ игнорируется.
         """
-        # TODO: реализовать все три случая
-        raise NotImplementedError
+
+        current = self.root
+        parent = None
+
+        while current is not None:
+            if key == current.key:
+                break
+            parent = current
+            if key < current.key:
+                current = current.left
+            else:
+                current = current.right
+
+        if current is None:
+            return
+
+        if current.left is None and current.right is None:
+            if parent is None:
+                self.root = None
+            elif parent.left is current:
+                parent.left = None
+            else:
+                parent.right = None
+            return
+
+        if int(current.left is not None) + int(current.right is not None) == 1:
+            child = current.left if current.left is not None else current.right
+
+            if parent is None:
+                self.root = child
+            elif parent.left is current:
+                parent.left = child
+            else:
+                parent.right = child
+            return
+
+        successor_parent = current
+        successor = current.right
+
+        while successor.left is not None:
+            successor_parent = successor
+            successor = successor.left
+
+        current.key = successor.key
+
+        if successor_parent.left is successor:
+            successor_parent.left = successor.right
+        else:
+            successor_parent.right = successor.right
+
 
     # -- Обходы --------------------------------------------------------------
 
     def in_order(self) -> list[int]:
         """Симметричный обход (лево — узел — право): рекурсивно."""
-        # TODO: для корректного BST результат — возрастающая последовательность
-        raise NotImplementedError
+
+        result = []
+
+        def walk(node: Node | None) -> None:
+            if node is None:
+                return
+
+            walk(node.left)
+            result.append(node.key)
+            walk(node.right)
+
+        walk(self.root)
+        return result
 
     def pre_order(self) -> list[int]:
         """Прямой обход (узел — лево — право): рекурсивно."""
-        # TODO
-        raise NotImplementedError
+
+        result = []
+
+        def walk(node: Node | None) -> None:
+            if node is None:
+                return
+
+            result.append(node.key)
+            walk(node.left)
+            walk(node.right)
+
+        walk(self.root)
+        return result
 
     def post_order(self) -> list[int]:
         """Обратный обход (лево — право — узел): рекурсивно."""
-        # TODO
-        raise NotImplementedError
+
+        result = []
+
+        def walk(node: Node | None) -> None:
+            if node is None:
+                return
+
+            walk(node.left)
+            walk(node.right)
+            result.append(node.key)
+
+        walk(self.root)
+        return result
 
     def level_order(self) -> list[int]:
         """Обход в ширину по уровням: итеративно через очередь (deque)."""
-        # TODO: использовать collections.deque, без рекурсии
-        raise NotImplementedError
+        if self.root is None:
+            return []
+
+        result = []
+        queue = deque([self.root])
+
+        while queue:
+            node = queue.popleft()
+            result.append(node.key)
+
+            if node.left is not None:
+                queue.append(node.left)
+            if node.right is not None:
+                queue.append(node.right)
+
+        return result
 
     # -- Характеристики дерева ----------------------------------------------
 
@@ -97,13 +216,30 @@ class BST:
 
         Пустое дерево имеет высоту -1, дерево из одного узла — 0.
         """
-        # TODO
-        raise NotImplementedError
+
+        def walk(node: Node | None) -> int:
+            if node is None:
+                return -1
+
+            left_height = walk(node.left)
+            right_height = walk(node.right)
+            return 1 + max(left_height, right_height)
+
+        return walk(self.root)
 
     def size(self) -> int:
         """Число узлов в дереве."""
-        # TODO
-        raise NotImplementedError
+
+        def walk(node: Node | None) -> int:
+            if node is None:
+                return 0
+
+            left = walk(node.left)
+            right = walk(node.right)
+
+            return 1 + left + right
+
+        return walk(self.root)
 
 
 # ---------------------------------------------------------------------------
