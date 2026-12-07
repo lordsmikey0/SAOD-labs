@@ -28,10 +28,20 @@ def linear_search(a: list[int], key: int) -> tuple[int, int]:
     """Линейный поиск первого вхождения key.
 
     Возвращает (индекс первого вхождения или -1, число сравнений ключей).
-    Ожидаемая сложность: TODO (обосновать в отчёте).
+    Ожидаемая сложность:
+
+    O(n) - худший случай
+    O(1) - лучший случай, если необходимый элемент первый
     """
-    # TODO: реализовать проход слева направо со счётчиком сравнений
-    raise NotImplementedError
+
+    comparisons: int = 0
+
+    for i in range(len(a)):
+        comparisons += 1
+        if a[i] == key:
+            return i, comparisons
+
+    return -1, comparisons
 
 
 def binary_search(a: list[int], key: int) -> tuple[int, int]:
@@ -40,11 +50,30 @@ def binary_search(a: list[int], key: int) -> tuple[int, int]:
     Возвращает (индекс любого вхождения или -1, число сравнений ключей).
     Аккуратно поддерживайте инвариант обеих границ lo и hi: искомый элемент,
     если он есть, всегда лежит в текущем отрезке; цикл обязан завершаться.
-    Ожидаемая сложность: TODO.
+    Ожидаемая сложность:
+
+    O(1) - лучший случай
+    O(log n) - худший случай
     """
-    # TODO: реализовать через инвариант границ lo <= hi (или lo < hi — но
-    # TODO: тогда согласовать вычисление mid и сужение отрезка!)
-    raise NotImplementedError
+
+    lo: int = 0
+    hi: int = len(a) - 1
+    comparisons: int = 0
+
+    while lo <= hi:
+        mid = (lo + hi) // 2
+
+        comparisons += 1
+        if a[mid] == key:
+            return mid, comparisons
+
+        comparisons += 1
+        if a[mid] < key:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+
+    return -1, comparisons
 
 
 def interpolation_search(a: list[int], key: int) -> tuple[int, int]:
@@ -53,10 +82,43 @@ def interpolation_search(a: list[int], key: int) -> tuple[int, int]:
     Возвращает (индекс любого вхождения или -1, число сравнений ключей).
     Позиция зонда: mid = lo + (key - a[lo]) * (hi - lo) // (a[hi] - a[lo]).
     Обязательно защититься от деления на ноль при a[hi] == a[lo] и от выхода
-    key за пределы [a[lo], a[hi]]. Средняя сложность на равномерных данных: TODO.
+    key за пределы [a[lo], a[hi]]. Средняя сложность на равномерных данных:
+
+    O(1) - лучший случай
+    O(log log n) - средний случай на равномерных данных
+    O(n) - худший случай
     """
-    # TODO: реализовать с зондом по формуле интерполяции и счётчиком сравнений
-    raise NotImplementedError
+
+    comparisons: int = 0
+    lo: int = 0
+    hi: int = len(a) - 1
+
+    while lo <= hi:
+        comparisons += 1
+        if key < a[lo]:
+            return -1, comparisons
+
+        comparisons += 1
+        if key > a[hi]:
+            return -1, comparisons
+
+        comparisons += 1
+        if a[lo] == a[hi]:
+            return lo, comparisons
+
+        mid = lo + ((key - a[lo]) * (hi - lo)) // (a[hi] - a[lo])
+
+        comparisons += 1
+        if a[mid] == key:
+            return mid, comparisons
+
+        comparisons += 1
+        if a[mid] < key:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+
+    return -1, comparisons
 
 
 # ---------------------------------------------------------------------------
