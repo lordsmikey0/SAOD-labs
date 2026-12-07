@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ЛР 6. Линейный, бинарный и интерполяционный поиск — стартовая заготовка.
-
-Заготовка — это каркас, а не решение: заполните все TODO самостоятельно
-в соответствии с КИМ-06 и правилами использования генеративного ИИ
-(docs/ai-verification.md).
+"""ЛР 6. Линейный, бинарный и интерполяционный поиск.
 
 Каждая функция поиска работает с отсортированным по неубыванию массивом
 и возвращает пару (индекс найденного элемента или -1, число сравнений ключей).
@@ -17,7 +13,10 @@ import argparse
 import bisect
 import random
 import statistics
+import sys
 import time
+import traceback
+from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # 1. Алгоритмы поиска (реализуются вручную, без in/index/bisect в основной части)
@@ -61,6 +60,7 @@ def binary_search(a: list[int], key: int) -> tuple[int, int]:
     comparisons: int = 0
 
     while lo <= hi:
+        # Ключ, если он присутствует, остался в отрезке [lo, hi].
         mid = (lo + hi) // 2
 
         comparisons += 1
@@ -106,6 +106,7 @@ def interpolation_search(a: list[int], key: int) -> tuple[int, int]:
         if a[lo] == a[hi]:
             return lo, comparisons
 
+        # После проверок границ и знаменателя зонд лежит в [lo, hi].
         mid = lo + ((key - a[lo]) * (hi - lo)) // (a[hi] - a[lo])
 
         comparisons += 1
@@ -163,42 +164,106 @@ ALGORITHMS = [
 ]
 
 
-def self_check() -> None:
-    """Граничные случаи + сверка с эталоном (оператор in, list.index, bisect)."""
-    for name, fn in ALGORITHMS:
-        # Пустой массив: элемент не найден, сравнений нет.
-        assert fn([], 1) == (-1, 0), f"{name}: пустой массив"
-        # Один элемент: найден / не найден.
-        assert fn([7], 7)[0] == 0, f"{name}: один элемент, ключ найден"
-        assert fn([7], 3)[0] == -1, f"{name}: один элемент, ключ отсутствует"
-        # Первый, последний и отсутствующие ключи (внутри и вне диапазона).
-        a = [1, 3, 3, 5, 8, 13, 21]
-        assert fn(a, 1)[0] == 0, f"{name}: первый элемент"
-        assert fn(a, 21)[0] == len(a) - 1, f"{name}: последний элемент"
-        assert fn(a, 4)[0] == -1, f"{name}: отсутствующий ключ внутри диапазона"
-        assert fn(a, 100)[0] == -1, f"{name}: ключ вне диапазона"
+class SelfCheckError(Exception):
+    """Нарушен контракт или инвариант реализации."""
 
-    # Сверка с эталоном стандартной библиотеки на случайных массивах.
-    rng = random.Random(0)
+
+def expect(condition: bool, message: str) -> None:
+    if not condition:
+        raise SelfCheckError(message)
+
+
+def check_search_result(a: list[int], key: int, first_index: int) -> None:
+    for name, fn in ALGORITHMS:
+        idx, count = fn(a, key)
+        where = f"{name}: a={a}, key={key}"
+        if first_index == -1 or name == "linear":
+            expect(idx == first_index, f"{where}: индекс {idx}, ожидался {first_index}")
+        else:
+            expect(0 <= idx < len(a) and a[idx] == key,
+                   f"{where}: индекс {idx} не указывает на ключ")
+
+        if name == "linear":
+            expected_count = len(a) if first_index == -1 else first_index + 1
+            expect(count == expected_count, f"{where}: неверный счётчик {count}")
+        elif not a:
+            expect(count == 0, f"{where}: в пустом массиве выполнено {count} сравнений")
+        else:
+            max_count = 2 * len(a).bit_length() if name == "binary" else 5 * len(a)
+            expect(1 <= count <= max_count, f"{where}: неверный счётчик {count}")
+
+
+def check_edge_cases() -> None:
+    cases = (
+        ([], 1, -1),
+        ([7], 7, 0),
+        ([7], 3, -1),
+        ([7], 9, -1),
+        ([-3, 7], -3, 0),
+        ([-3, 7], 7, 1),
+        ([-3, 7], 0, -1),
+        ([7, 7, 7], 7, 0),
+        ([7, 7, 7], 8, -1),
+        ([1, 3, 3, 5, 8, 13, 21], 1, 0),
+        ([1, 3, 3, 5, 8, 13, 21], 3, 1),
+        ([1, 3, 3, 5, 8, 13, 21], 21, 6),
+        ([1, 3, 3, 5, 8, 13, 21], 4, -1),
+    )
+    for a, key, first_index in cases:
+        check_search_result(a, key, first_index)
+
+
+def check_bounds_and_counts() -> None:
+    a = [0, 10, 20, 30, 40, 50, 60]
+    for key in range(-1, 62):
+        i = bisect.bisect_left(a, key)
+        check_search_result(a, key, i if i < len(a) and a[i] == key else -1)
+
+    expect(binary_search(a, 0) == (0, 5), "binary: сужение правой границы")
+    expect(binary_search(a, 60) == (6, 5), "binary: сужение левой границы")
+    expect(binary_search(a, 35) == (-1, 6), "binary: исчерпание отрезка")
+    expect(interpolation_search(a, -1) == (-1, 1), "interpolation: ниже диапазона")
+    expect(interpolation_search(a, 61) == (-1, 2), "interpolation: выше диапазона")
+    expect(interpolation_search([7, 7, 7], 7) == (0, 3),
+           "interpolation: совпадающие границы")
+    expect(interpolation_search(a, 30) == (3, 4), "interpolation: точный зонд")
+    expect(interpolation_search(a, 35) == (-1, 6), "interpolation: сужение отрезка")
+
+
+def check_against_reference(seed: int) -> None:
+    rng = random.Random(seed)
     for _ in range(300):
-        a = sorted(rng.randint(0, 60) for _ in range(rng.randint(1, 40)))
+        a = sorted(rng.randint(-5, 60) for _ in range(rng.randint(0, 40)))
         key = rng.randint(-5, 65)
-        # Эталон присутствия ключа — bisect_left (и, эквивалентно, оператор in).
         j = bisect.bisect_left(a, key)
         present = j < len(a) and a[j] == key
-        assert present == (key in a)
-        for name, fn in ALGORITHMS:
-            idx, cmp_count = fn(a, key)
-            assert cmp_count >= 1, f"{name}: счётчик сравнений не ведётся"
-            if present:
-                # При дубликатах бинарный/интерполяционный могут вернуть
-                # любое вхождение — проверяем значение по индексу.
-                assert idx != -1 and a[idx] == key, f"{name}: ключ не найден"
-            else:
-                assert idx == -1, f"{name}: найден отсутствующий ключ"
-        # Линейный поиск обязан возвращать первое вхождение — эталон list.index.
-        if present:
-            assert linear_search(a, key)[0] == a.index(key)
+        expect(present == (key in a), f"bisect_left и in расходятся: a={a}, key={key}")
+        check_search_result(a, key, a.index(key) if present else -1)
+
+
+def self_check(seed: int) -> None:
+    checks = (
+        ("граничные случаи", check_edge_cases),
+        ("инварианты границ и счётчики сравнений", check_bounds_and_counts),
+        ("сверка с эталонами in/list.index/bisect", lambda: check_against_reference(seed)),
+    )
+    failed = 0
+    print("self_check:")
+    for name, check in checks:
+        try:
+            check()
+        except SelfCheckError as err:
+            print(f"  {name}: ОШИБКА — {err}")
+            failed += 1
+        except Exception:
+            print(f"  {name}: ИСКЛЮЧЕНИЕ")
+            traceback.print_exc(file=sys.stdout)
+            failed += 1
+        else:
+            print(f"  {name}: OK")
+    if failed:
+        raise SystemExit(f"self_check: не пройдено разделов — {failed}; "
+                         "замеры выполняются только после всех проверок.")
     print("self_check: OK")
 
 
@@ -209,6 +274,9 @@ def self_check() -> None:
 SIZES = [1_000, 3_000, 10_000, 30_000, 100_000]
 REPEATS = 5      # число повторов серии замеров (берётся медиана)
 N_KEYS = 200     # число ключей в одной серии поисков
+DISTRIBUTIONS = {"uniform": "Равномерное", "exponential": "Экспоненциальное"}
+KEY_LABELS = {True: "есть", False: "нет"}
+BenchmarkResults = dict[str, dict[bool, dict[str, list[tuple[int, float, float]]]]]
 
 
 def bench(fn, a: list[int], keys: list[int]) -> float:
@@ -229,25 +297,78 @@ def mean_comparisons(fn, a: list[int], keys: list[int]) -> float:
     return statistics.mean(fn(a, k)[1] for k in keys)
 
 
-def run_benchmarks(seed: int) -> None:
+def run_benchmarks(seed: int) -> BenchmarkResults:
     rng = random.Random(seed)
-    for distribution in ("uniform", "exponential"):
+    results: BenchmarkResults = {
+        distribution: {present: {name: [] for name, _ in ALGORITHMS} for present in KEY_LABELS}
+        for distribution in DISTRIBUTIONS
+    }
+    for distribution in DISTRIBUTIONS:
         print(f"\nРаспределение: {distribution}")
         for n in SIZES:
             a = make_dataset(n, distribution, rng)
-            for present in (True, False):
+            for present, label in KEY_LABELS.items():
                 keys = pick_keys(a, rng, N_KEYS, present)
-                label = "есть" if present else "нет"
                 for name, fn in ALGORITHMS:
-                    if name == "linear" and n > 30_000:
-                        continue  # линейный поиск: большие n занимают минуты
+                    comparisons = mean_comparisons(fn, a, keys)
+                    elapsed = bench(fn, a, keys)
+                    results[distribution][present][name].append((n, comparisons, elapsed))
                     print(f"  n={n:>7}  ключ {label:<4}  {name:<13}"
-                          f"  сравнений={mean_comparisons(fn, a, keys):>10.1f}"
-                          f"  t={bench(fn, a, keys):.6f} c")
-    # TODO: построить графики «среднее число сравнений от n» и «время от n»
-    # TODO: (matplotlib, отдельно для каждого распределения) и включить в отчёт;
-    # TODO: объяснить, когда интерполяционный поиск превосходит бинарный
-    # TODO: и на каких данных он деградирует к O(n).
+                          f"  сравнений={comparisons:>10.1f}  t={elapsed:.6f} c")
+    return results
+
+
+def run_worst_case() -> None:
+    print("\nКрайний выброс: сравнения за один поиск")
+    print(f"{'n':>8} {'binary':>10} {'interpolation':>15}")
+    for n in SIZES:
+        a = list(range(n - 1)) + [n * n]
+        key = n - 2
+        print(f"{n:>8} {binary_search(a, key)[1]:>10} {interpolation_search(a, key)[1]:>15}")
+
+
+# ---------------------------------------------------------------------------
+# 5. Графики
+# ---------------------------------------------------------------------------
+
+
+def plot_results(results: BenchmarkResults, out_dir: Path) -> None:
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib не установлен")
+        return
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    metrics = (
+        ("comparisons", 1, "Среднее число сравнений за поиск"),
+        ("time", 2, f"Время {N_KEYS} поисков, с"),
+    )
+
+    for distribution, title in DISTRIBUTIONS.items():
+        for metric, column, ylabel in metrics:
+            fig, axes = plt.subplots(1, 2, figsize=(10, 4.5), sharey=True)
+            for ax, (present, label) in zip(axes, KEY_LABELS.items()):
+                for name, points in results[distribution][present].items():
+                    ns = [point[0] for point in points]
+                    values = [point[column] for point in points]
+                    ax.plot(ns, values, marker="o", label=name)
+                ax.set_xscale("log")
+                ax.set_yscale("log")
+                ax.set_xlabel("Количество ключей n")
+                ax.set_title(f"Ключ {label}")
+                ax.grid(True, which="both", linewidth=0.3)
+                ax.legend()
+
+            axes[0].set_ylabel(ylabel)
+            fig.suptitle(f"{title} распределение")
+            fig.tight_layout()
+            path = out_dir / f"lab06_{distribution}_{metric}.png"
+            fig.savefig(path, dpi=150)
+            plt.close(fig)
+            print(f"График сохранён: {path.name}")
 
 
 def main() -> None:
@@ -256,8 +377,10 @@ def main() -> None:
     args = ap.parse_args()
     seed = 30 + args.variant
     random.seed(seed)
-    self_check()
-    run_benchmarks(seed)
+    self_check(seed)
+    results = run_benchmarks(seed)
+    run_worst_case()
+    plot_results(results, Path(__file__).resolve().parent / "graphs")
 
 
 if __name__ == "__main__":
