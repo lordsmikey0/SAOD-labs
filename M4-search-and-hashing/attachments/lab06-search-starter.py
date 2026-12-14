@@ -60,7 +60,6 @@ def binary_search(a: list[int], key: int) -> tuple[int, int]:
     comparisons: int = 0
 
     while lo <= hi:
-        # Ключ, если он присутствует, остался в отрезке [lo, hi].
         mid = (lo + hi) // 2
 
         comparisons += 1
@@ -106,7 +105,6 @@ def interpolation_search(a: list[int], key: int) -> tuple[int, int]:
         if a[lo] == a[hi]:
             return lo, comparisons
 
-        # После проверок границ и знаменателя зонд лежит в [lo, hi].
         mid = lo + ((key - a[lo]) * (hi - lo)) // (a[hi] - a[lo])
 
         comparisons += 1
