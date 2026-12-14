@@ -141,10 +141,47 @@ def rabin_karp_search(text: str, pattern: str,
     Хеш окна пересчитывается за O(1) при сдвиге на один символ.
     При совпадении хешей ОБЯЗАТЕЛЬНА посимвольная проверка окна:
     равенство хешей не гарантирует равенства строк (коллизии).
-    Ожидаемая сложность: TODO (средний и худший случаи).
+    Ожидаемая сложность:
+
+    Лучший случай: O(n + m)
+    Средний случай при редких совпадениях хешей: O(n + m)
+    Худший случай: O(nm)
+    Дополнительная память без результата: O(1)
+
     """
-    # TODO: хеш шаблона и первого окна; скользящий пересчёт; проверка окна
-    raise NotImplementedError
+    n: int = len(text)
+    m: int = len(pattern)
+
+    occurrences: list = []
+    comparisons: int = 0
+
+    if m == 0 or m > n:
+        return [], 0
+
+    pattern_hash = 0
+    window_hash = 0
+    h = pow(base, m - 1, mod)
+
+    for i in range(m):
+        pattern_hash = (pattern_hash * base + ord(pattern[i])) % mod
+        window_hash = (window_hash * base + ord(text[i])) % mod
+
+    for i in range(n - m + 1):
+        if pattern_hash == window_hash:
+            for j in range(m):
+                comparisons += 1
+
+                if text[i + j] != pattern[j]:
+                    break
+            else:
+                occurrences.append(i)
+
+        if i < n - m:
+            window_hash = (
+                        (window_hash - ord(text[i]) * h) * base + ord(text[i + m])
+                          ) % mod
+
+    return occurrences, comparisons
 
 
 def bad_char_table(pattern: str) -> dict[str, int]:
