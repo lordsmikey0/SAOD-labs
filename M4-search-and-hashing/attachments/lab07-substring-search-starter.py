@@ -64,20 +64,74 @@ def prefix_function(pattern: str) -> list[int]:
     """Префикс-функция шаблона: pi[i] — длина наибольшего собственного
     префикса подстроки pattern[:i+1], совпадающего с её суффиксом.
 
-    Ожидаемая сложность построения: TODO (обосновать в отчёте).
+    Ожидаемая сложность построения:
+
+    Худший случай: O(m)
+    Память под массив pi: O(m)
+    Рабочая память без результата: O(1)
+
     """
-    # TODO: реализовать за линейное время (переходы по pi при несовпадении)
-    raise NotImplementedError
+    m: int = len(pattern)
+    pi: list = [0] * m
+
+    for i in range(1, m):
+        j = pi[i - 1]
+
+        while j > 0 and pattern[i] != pattern[j]:
+            j = pi[j - 1]
+
+        if pattern[j] == pattern[i]:
+            j += 1
+
+        pi[i] = j
+
+    return pi
 
 
 def kmp_search(text: str, pattern: str) -> tuple[list[int], int]:
-    """Поиск Кнута–Морриса–Пратта. Ожидаемая сложность: TODO.
+    """Поиск Кнута–Морриса–Пратта. Ожидаемая сложность:
+
+    Префикс-функция: O(m)
+    Поиск в тексте: O(n)
+    Общая временная сложность: O(n + m)
+    Дополнительная память без результата: O(m)
 
     После найденного вхождения продолжайте по префикс-функции —
     перекрывающиеся вхождения не должны теряться.
     """
-    # TODO: использовать prefix_function; считать сравнения символов
-    raise NotImplementedError
+    n: int = len(text)
+    m: int = len(pattern)
+
+    occurrences: list = []
+    comparisons: int = 0
+
+    if m == 0 or m > n:
+        return [], 0
+
+    pi = prefix_function(pattern)
+
+    i: int = 0
+    j: int = 0
+
+    while i < n:
+        comparisons += 1
+
+        if text[i] == pattern[j]:
+            i += 1
+            j += 1
+
+
+        if j == m:
+            occurrences.append(i - m)
+            j = pi[j - 1]
+
+        elif j > 0:
+            j = pi[j - 1]
+
+        else:
+            i += 1
+
+    return occurrences, comparisons
 
 
 def rabin_karp_search(text: str, pattern: str,
