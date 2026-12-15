@@ -188,8 +188,12 @@ def bad_char_table(pattern: str) -> dict[str, int]:
     """Таблица плохого символа: для каждого символа шаблона — индекс его
     последнего вхождения в pattern. Используется Бойером–Муром для сдвига.
     """
-    # TODO: один проход по шаблону
-    raise NotImplementedError
+    table = {}
+
+    for i in range(len(pattern)):
+        table[pattern[i]] = i
+
+    return table
 
 
 def boyer_moore_search(text: str, pattern: str) -> tuple[list[int], int]:
@@ -198,10 +202,42 @@ def boyer_moore_search(text: str, pattern: str) -> tuple[list[int], int]:
 
     Эвристика хорошего суффикса — дополнительное требование уровня «10»
     рубрики; добавьте её отдельной таблицей и берите максимум сдвигов.
-    Ожидаемая сложность: TODO (средний и худший случаи).
+    Ожидаемая сложность:
+
+    Худший случай: O(nm)
+    Средний случай: O(n/m). Зависит от размера алфавита
+
     """
-    # TODO: использовать bad_char_table; считать сравнения символов
-    raise NotImplementedError
+    n: int = len(text)
+    m: int = len(pattern)
+
+    occurrences: list = []
+    comparisons: int = 0
+
+    if m == 0 or m > n:
+        return [], 0
+
+    table = bad_char_table(pattern)
+    i: int = 0
+
+    while i <= n - m:
+        j = m - 1
+
+        while j >= 0:
+            comparisons += 1
+
+            if text[i + j] != pattern[j]:
+                break
+
+            j -= 1
+
+        if j < 0:
+            occurrences.append(i)
+            i += 1
+        else:
+            i += max(1, j - table.get(text[i + j], -1))
+
+    return occurrences, comparisons
 
 
 # ---------------------------------------------------------------------------
