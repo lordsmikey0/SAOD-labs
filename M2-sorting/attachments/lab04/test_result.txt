@@ -1,0 +1,200 @@
+self_check:
+  merge_sort: OK
+  counting_sort: OK
+  radix_sort_lsd: OK
+  heap_sort: OK
+  quick_sort: OK
+  стабильность merge_sort: OK
+  свойство max-кучи: OK
+  устойчивость radix: OK
+self_check: OK
+
+n = 1000:
+  распределение random_wide:
+            merge_sort: t = 0.002870 c
+         counting_sort: пропуск (диапазон ключей)
+        radix_sort_lsd: t = 0.001789 c
+             heap_sort: t = 0.002172 c
+     quick_sort (ЛР 3): t = 0.002528 c
+     sorted() (эталон): t = 0.000068 c
+  распределение random_small:
+            merge_sort: t = 0.002896 c
+         counting_sort: t = 0.000146 c
+        radix_sort_lsd: t = 0.000579 c
+             heap_sort: t = 0.002163 c
+     quick_sort (ЛР 3): t = 0.001306 c
+     sorted() (эталон): t = 0.000066 c
+  распределение sorted:
+            merge_sort: t = 0.001837 c
+         counting_sort: t = 0.000211 c
+        radix_sort_lsd: t = 0.000578 c
+             heap_sort: t = 0.002327 c
+     quick_sort (ЛР 3): t = 0.002447 c
+     sorted() (эталон): t = 0.000005 c
+  распределение reversed:
+            merge_sort: t = 0.001874 c
+         counting_sort: t = 0.000209 c
+        radix_sort_lsd: t = 0.000812 c
+             heap_sort: t = 0.001981 c
+     quick_sort (ЛР 3): t = 0.002479 c
+     sorted() (эталон): t = 0.000005 c
+  распределение almost_sorted:
+            merge_sort: t = 0.002316 c
+         counting_sort: t = 0.000230 c
+        radix_sort_lsd: t = 0.000576 c
+             heap_sort: t = 0.002302 c
+     quick_sort (ЛР 3): t = 0.002397 c
+     sorted() (эталон): t = 0.000013 c
+
+n = 3000:
+  распределение random_wide:
+            merge_sort: t = 0.011396 c
+         counting_sort: пропуск (диапазон ключей)
+        radix_sort_lsd: t = 0.005394 c
+             heap_sort: t = 0.007829 c
+     quick_sort (ЛР 3): t = 0.008265 c
+     sorted() (эталон): t = 0.000244 c
+  распределение random_small:
+            merge_sort: t = 0.010011 c
+         counting_sort: t = 0.000417 c
+        radix_sort_lsd: t = 0.001760 c
+             heap_sort: t = 0.007940 c
+     quick_sort (ЛР 3): t = 0.003812 c
+     sorted() (эталон): t = 0.000220 c
+  распределение sorted:
+            merge_sort: t = 0.006169 c
+         counting_sort: t = 0.000648 c
+        radix_sort_lsd: t = 0.002368 c
+             heap_sort: t = 0.008290 c
+     quick_sort (ЛР 3): t = 0.008327 c
+     sorted() (эталон): t = 0.000015 c
+  распределение reversed:
+            merge_sort: t = 0.006733 c
+         counting_sort: t = 0.000665 c
+        radix_sort_lsd: t = 0.002429 c
+             heap_sort: t = 0.007182 c
+     quick_sort (ЛР 3): t = 0.008698 c
+     sorted() (эталон): t = 0.000016 c
+  распределение almost_sorted:
+            merge_sort: t = 0.007976 c
+         counting_sort: t = 0.000655 c
+        radix_sort_lsd: t = 0.002397 c
+             heap_sort: t = 0.008318 c
+     quick_sort (ЛР 3): t = 0.008429 c
+     sorted() (эталон): t = 0.000037 c
+
+n = 10000:
+  распределение random_wide:
+            merge_sort: t = 0.040139 c
+         counting_sort: пропуск (диапазон ключей)
+        radix_sort_lsd: t = 0.021755 c
+             heap_sort: t = 0.031380 c
+     quick_sort (ЛР 3): t = 0.032866 c
+     sorted() (эталон): t = 0.000976 c
+  распределение random_small:
+            merge_sort: t = 0.038222 c
+         counting_sort: t = 0.001377 c
+        radix_sort_lsd: t = 0.005946 c
+             heap_sort: t = 0.030784 c
+     quick_sort (ЛР 3): t = 0.013241 c
+     sorted() (эталон): t = 0.000749 c
+  распределение sorted:
+            merge_sort: t = 0.022491 c
+         counting_sort: t = 0.002353 c
+        radix_sort_lsd: t = 0.007893 c
+             heap_sort: t = 0.032133 c
+     quick_sort (ЛР 3): t = 0.032173 c
+     sorted() (эталон): t = 0.000052 c
+  распределение reversed:
+            merge_sort: t = 0.023725 c
+         counting_sort: t = 0.002193 c
+        radix_sort_lsd: t = 0.009784 c
+             heap_sort: t = 0.028758 c
+     quick_sort (ЛР 3): t = 0.032162 c
+     sorted() (эталон): t = 0.000057 c
+  распределение almost_sorted:
+            merge_sort: t = 0.031437 c
+         counting_sort: t = 0.002199 c
+        radix_sort_lsd: t = 0.007990 c
+             heap_sort: t = 0.032030 c
+     quick_sort (ЛР 3): t = 0.032728 c
+     sorted() (эталон): t = 0.000136 c
+
+n = 30000:
+  распределение random_wide:
+            merge_sort: t = 0.128908 c
+         counting_sort: пропуск (диапазон ключей)
+        radix_sort_lsd: t = 0.057288 c
+             heap_sort: t = 0.107421 c
+     quick_sort (ЛР 3): t = 0.110723 c
+     sorted() (эталон): t = 0.003328 c
+  распределение random_small:
+            merge_sort: t = 0.125949 c
+         counting_sort: t = 0.004153 c
+        radix_sort_lsd: t = 0.017986 c
+             heap_sort: t = 0.109273 c
+     quick_sort (ЛР 3): t = 0.036611 c
+     sorted() (эталон): t = 0.002343 c
+  распределение sorted:
+            merge_sort: t = 0.078317 c
+         counting_sort: t = 0.006846 c
+        radix_sort_lsd: t = 0.032623 c
+             heap_sort: t = 0.108941 c
+     quick_sort (ЛР 3): t = 0.107818 c
+     sorted() (эталон): t = 0.000159 c
+  распределение reversed:
+            merge_sort: t = 0.076540 c
+         counting_sort: t = 0.006519 c
+        radix_sort_lsd: t = 0.030163 c
+             heap_sort: t = 0.101751 c
+     quick_sort (ЛР 3): t = 0.112524 c
+     sorted() (эталон): t = 0.000168 c
+  распределение almost_sorted:
+            merge_sort: t = 0.106840 c
+         counting_sort: t = 0.006589 c
+        radix_sort_lsd: t = 0.029905 c
+             heap_sort: t = 0.115812 c
+     quick_sort (ЛР 3): t = 0.110466 c
+     sorted() (эталон): t = 0.000511 c
+
+n = 100000:
+  распределение random_wide:
+            merge_sort: t = 0.487182 c
+         counting_sort: пропуск (диапазон ключей)
+        radix_sort_lsd: t = 0.199218 c
+             heap_sort: t = 0.412234 c
+     quick_sort (ЛР 3): t = 0.411272 c
+     sorted() (эталон): t = 0.012997 c
+  распределение random_small:
+            merge_sort: t = 0.483705 c
+         counting_sort: t = 0.014454 c
+        radix_sort_lsd: t = 0.059855 c
+             heap_sort: t = 0.389723 c
+     quick_sort (ЛР 3): t = 0.134065 c
+     sorted() (эталон): t = 0.007731 c
+  распределение sorted:
+            merge_sort: t = 0.267820 c
+         counting_sort: t = 0.022024 c
+        radix_sort_lsd: t = 0.101647 c
+             heap_sort: t = 0.408678 c
+     quick_sort (ЛР 3): t = 0.395438 c
+     sorted() (эталон): t = 0.000544 c
+  распределение reversed:
+            merge_sort: t = 0.275639 c
+         counting_sort: t = 0.022059 c
+        radix_sort_lsd: t = 0.120306 c
+             heap_sort: t = 0.376357 c
+     quick_sort (ЛР 3): t = 0.430345 c
+     sorted() (эталон): t = 0.000603 c
+  распределение almost_sorted:
+            merge_sort: t = 0.398185 c
+         counting_sort: t = 0.022710 c
+        radix_sort_lsd: t = 0.101903 c
+             heap_sort: t = 0.409829 c
+     quick_sort (ЛР 3): t = 0.403769 c
+     sorted() (эталон): t = 0.001693 c
+График сохранён: graphs\lab04_random_wide.png
+График сохранён: graphs\lab04_random_small.png
+График сохранён: graphs\lab04_sorted.png
+График сохранён: graphs\lab04_reversed.png
+График сохранён: graphs\lab04_almost_sorted.png
