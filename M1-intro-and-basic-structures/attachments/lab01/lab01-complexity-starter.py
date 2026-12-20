@@ -381,8 +381,8 @@ def main() -> None:
     ap.add_argument("--variant", type=int, required=True, help="номер варианта")
     ap.add_argument("--data", type=Path, default=None,
                     help="каталог с данными варианта (по умолчанию ищется data/generated)")
-    ap.add_argument("--out", type=Path, default=Path.cwd(),
-                    help="каталог для графиков (по умолчанию текущий)")
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent,
+                    help="каталог для графиков (по умолчанию каталог работы)")
     args = ap.parse_args()
 
     data_dir = find_data_dir(args.data)
