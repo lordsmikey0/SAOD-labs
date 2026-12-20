@@ -66,7 +66,7 @@ self_check: OK
 Все четыре алгоритма получали одинаковые пары текста и шаблона. Перед замерами позиции вхождений проверялись через `str.find`. После прогрева выполнялось пять замеров через `time.perf_counter()`, в таблицу заносилась медиана. Время указано в секундах за один поиск и включает подготовку таблиц или начального хеша.
 
 ```bash
-python M4-search-and-hashing/attachments/lab07-substring-search-starter.py --variant 10
+python M4-search-and-hashing/attachments/lab07/lab07-substring-search-starter.py --variant 10
 ```
 
 ### Результаты измерений
