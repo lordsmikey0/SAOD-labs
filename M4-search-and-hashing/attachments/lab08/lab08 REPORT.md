@@ -69,7 +69,7 @@ self_check: OK
 Таблицы наполнялись вне измеряемого участка перед прогревом и каждым повтором. После прогрева выполнялось пять замеров через `time.perf_counter()`. Медиана времени серии делилась на число операций и переводилась в микросекунды.
 
 ```bash
-python M4-search-and-hashing/attachments/lab08-hash-table-starter.py --variant 10
+python M4-search-and-hashing/attachments/lab08/lab08-hash-table-starter.py --variant 10
 ```
 
 ### Результаты эксперимента с хеш-функциями
