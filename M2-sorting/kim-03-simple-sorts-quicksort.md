@@ -26,7 +26,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка — [`attachments/lab03-simple-sorts-quicksort-starter.py`](attachments/lab03-simple-sorts-quicksort-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка — [`attachments/lab03/lab03-simple-sorts-quicksort-starter.py`](attachments/lab03/lab03-simple-sorts-quicksort-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md).
 - Лекция 3 «Базовые алгоритмы сортировки, быстрая сортировка».
 
