@@ -305,7 +305,7 @@ def main() -> None:
     run_representative_tests(rng)          # шаги 1–2
     compare_with_reference(rng, runs=300)  # шаг 3
     results = run_benchmarks(seed)         # шаг 4
-    plot_results(results, Path("."), "fixed")
+    plot_results(results, Path(__file__).resolve().parent, "fixed")
 
     # TODO: по итогам шагов 1–4 сформулировать в отчёте вердикт о применимости
     # TODO: (принять / принять с доработкой / отклонить), исправить дефекты в копии
