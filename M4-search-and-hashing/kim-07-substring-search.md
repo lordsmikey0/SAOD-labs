@@ -26,7 +26,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка — [`attachments/lab07-substring-search-starter.py`](attachments/lab07-substring-search-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка — [`attachments/lab07/lab07-substring-search-starter.py`](attachments/lab07/lab07-substring-search-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Генерация текстов и шаблонов по варианту — [`scripts/generate_data.py`](../scripts/generate_data.py); методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md).
 - Лекция 7 «Поиск подстрок».
 - Связь с ДЗ 3 — [кейс ГК «Астра»](../Cases/kim-03-astra-log-anomalies.md): те же алгоритмы применяются для поиска сигнатур аномалий в журналах событий ОС.
