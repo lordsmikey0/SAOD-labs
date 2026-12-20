@@ -60,31 +60,95 @@ POW_CALLS = 20_000    # вызовов binary_pow на один замер: ин
 
 
 def array_sum(a: list[int]) -> int:
-    """Сумма элементов массива. Ожидаемая сложность: TODO (обосновать в отчёте)."""
-    # TODO: реализовать циклом
-    raise NotImplementedError
+    """Сумма элементов массива. Ожидаемая сложность: O(n)"""
+
+    if a is None:
+        raise TypeError(f"array_sum excepts a list of integers. Got None instead")
+    if not isinstance(a, list):
+        raise TypeError(f"array_sum expects a list of integers. Got {type(a).__name__} instead")
+    if not a:
+        return 0
+
+    a_length: int = len(a)
+    arr_sum: int = 0
+
+    for i in range(a_length):
+        if not isinstance(a[i], int):
+            raise TypeError(f"Element at index {i} is not an integer. Got {type(a[i]).__name__} instead")
+        arr_sum += a[i]
+    return arr_sum
 
 
 def array_max(a: list[int]) -> int:
-    """Максимум массива (массив непуст). Ожидаемая сложность: TODO."""
-    # TODO: реализовать циклом
-    raise NotImplementedError
+    """Максимум массива (массив непуст). Ожидаемая сложность: O(n)"""
+
+    if a is None:
+        raise TypeError(f"array_sum excepts a list of integers. Got {type(a).__name__} instead.")
+    if not isinstance(a, list):
+        raise TypeError(f"array_sum expects a list of integers. Got {type(a).__name__} instead.")
+    if not a:
+        raise ValueError("Can't find maximum of an empty list.")
+
+    a_length: int = len(a)
+    max_value = a[0]
+
+    for i in range(1, a_length):
+        if not isinstance(a[i], int):
+            raise TypeError(f"Element at index {i} is not an integer. Got {type(a[i]).__name__} instead.")
+        if a[i] > max_value:
+            max_value = a[i]
+    return max_value
 
 
 def count_equal_pairs(a: list[int]) -> int:
-    """Число пар (i, j), i < j, таких что a[i] == a[j]. Ожидаемая сложность: TODO."""
-    # TODO: реализовать двойным циклом
-    raise NotImplementedError
+    """Число пар (i, j), i < j, таких что a[i] == a[j]. Ожидаемая сложность: O(n^2)"""
+
+    if a is None:
+        raise TypeError(f"count_equal_pairs excepts a list of integers. Got None instead")
+    if not isinstance(a, list):
+        raise TypeError(f"array_sum expects a list of integers. Got {type(a).__name__} instead")
+    if not a:
+        return 0
+
+    a_length: int = len(a)
+    counter: int = 0
+
+    for i in range(a_length):
+        if not isinstance(a[i], int):
+            raise TypeError(f"Element at index {i} is not an integer. Got {type(a[i]).__name__} instead.")
+        for j in range(i + 1, a_length):
+            if not isinstance(a[j], int):
+                raise TypeError(f"Element at index {j} is not an integer. Got {type(a[j]).__name__} instead.")
+            if a[i] == a[j]:
+                counter += 1
+    return counter
 
 
 def binary_pow(x: int, n: int, mod: int | None = None) -> int:
-    """Бинарное возведение в степень, n >= 0. Ожидаемая сложность: TODO.
-
+    """Бинарное возведение в степень, n >= 0. Ожидаемая сложность: O(log n)
     При заданном mod все умножения выполняются по модулю (результат x**n % mod).
     """
-    # TODO: реализовать через квадрирование; при mod применять % mod после
-    # каждого умножения
-    raise NotImplementedError
+    if x is None or n is None:
+        raise TypeError(f"binary_pow expects 2 necessary variables - x and n as integers")
+    if n < 0:
+        raise ValueError(f"binary_pow expects n >= 0. Got {n} instead")
+    if not isinstance(x, int) or not isinstance(n, int):
+        raise TypeError(f"binary_pow got a wrong variable type. Everything should be int:"
+                        f"x type:{type(x).__name__}, n type:{type(n).__name__}")
+
+    result: int = 1
+
+    while n > 0:
+        if n % 2 == 1:
+            result *= x
+            if mod is not None:
+                result %= mod
+        x *= x
+        if mod is not None:
+            x %= mod
+        n //= 2
+
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -169,8 +233,23 @@ def self_check() -> None:
         x, n = rng.randint(2, 50), rng.randint(0, 64)
         assert binary_pow(x, n, mod=POW_MOD) == pow(x, n, POW_MOD)
 
-    # TODO: добавить собственные проверки инвариантов и описать их в отчёте
-    # (например: count_equal_pairs на массиве из попарно различных элементов = 0).
+    # в массиве из попарно различных элементов равных пар нет.
+    assert count_equal_pairs([1, 2, 3, 4, 5]) == 0
+
+    # для массива из n одинаковых элементов число пар равно n(n-1)/2.
+    assert count_equal_pairs([7, 7, 7, 7]) == 6
+
+    # добавление нулевого элемента не изменяет сумму.
+    assert array_sum([1, 2, 3, 0]) == array_sum([1, 2, 3])
+
+    # добавление элемента, меньшего текущего максимума, не изменяет максимум.
+    assert array_max([5, 3, 2, 1]) == array_max([5, 3, 2, 1, 0])
+
+    # сравнение с эталоном
+    assert array_sum([1, 2, 3, 4, 5, 6, 7, 8]) == sum([1, 2, 3, 4, 5, 6, 7, 8])
+    assert array_max([22, 28, 19, 0, 23, 827, 1]) == max([22, 28, 19, 0, 23, 827, 1])
+    assert binary_pow(3, 10, mod=POW_MOD) == pow(3, 10, POW_MOD)
+
     print("self_check: OK")
 
 
@@ -302,8 +381,8 @@ def main() -> None:
     ap.add_argument("--variant", type=int, required=True, help="номер варианта")
     ap.add_argument("--data", type=Path, default=None,
                     help="каталог с данными варианта (по умолчанию ищется data/generated)")
-    ap.add_argument("--out", type=Path, default=Path.cwd(),
-                    help="каталог для графиков (по умолчанию текущий)")
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent,
+                    help="каталог для графиков (по умолчанию каталог работы)")
     args = ap.parse_args()
 
     data_dir = find_data_dir(args.data)
