@@ -27,7 +27,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка — [`attachments/dz04-semantic-matching-starter.py`](attachments/dz04-semantic-matching-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка — [`attachments/dz04/dz04-semantic-matching-starter.py`](attachments/dz04/dz04-semantic-matching-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Данные варианта: `python ../scripts/generate_data.py --variant N --only embeddings` (см. [`scripts/generate_data.py`](../scripts/generate_data.py)) — векторы резюме и вакансий размерности 16–32 с кластерной структурой «профессий» и файл эталонных соответствий.
 - Методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md).
 - Лекции 7–8 раздела 4 (хеш-функции, хеш-таблицы); материал ЛР 8 (хеш-таблица с цепочечным хешированием).

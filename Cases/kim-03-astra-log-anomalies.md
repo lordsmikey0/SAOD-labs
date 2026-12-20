@@ -27,7 +27,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка — [`attachments/dz03-log-anomalies-starter.py`](attachments/dz03-log-anomalies-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка — [`attachments/dz03/dz03-log-anomalies-starter.py`](attachments/dz03/dz03-log-anomalies-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Генератор синтетических журналов — [`scripts/generate_data.py`](../scripts/generate_data.py) (формат CSV `timestamp;process;event_type;details`).
 - Методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md).
 - Собственные реализации из ЛР 7 (поиск подстрок: КМП, Бойер–Мур) и ЛР 8 (хеш-таблица с цепочечным хешированием); лекции 7–8 раздела 4.

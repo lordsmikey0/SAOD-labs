@@ -1,0 +1,50 @@
+{
+  "variant": 10,
+  "seed": 40,
+  "queries": 2000,
+  "vacancies": 2000,
+  "dimension": 24,
+  "k": 10,
+  "hyperplanes": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "repeats": 5,
+  "input_sha256": {
+    "embeddings_resumes.csv": "d413c201c7f23570b465c5b14037cff219e89c8d4f6e6cef977a77e33db69dbf",
+    "embeddings_vacancies.csv": "5ccc16cafeb3bb47f86de8b3e26b4518c192383d097d3eec394ef912c8e88584",
+    "embeddings_ground_truth.json": "977bc69bc417a30f90ebf969edbdf13680f6a994385cb0921b55d716e72008fc"
+  },
+  "independent_reference_queries": [
+    "resume_0000",
+    "resume_0167",
+    "resume_0334",
+    "resume_0501",
+    "resume_0668",
+    "resume_0835",
+    "resume_1002",
+    "resume_1169",
+    "resume_1336",
+    "resume_1503",
+    "resume_1670",
+    "resume_1837"
+  ],
+  "example": {
+    "resume": "resume_0000",
+    "exact_top_k": [
+      "vacancy_0205",
+      "vacancy_0423",
+      "vacancy_0829",
+      "vacancy_0908",
+      "vacancy_1196",
+      "vacancy_1637",
+      "vacancy_0572",
+      "vacancy_1605",
+      "vacancy_1309",
+      "vacancy_1580"
+    ],
+    "exact_relevant_count": 10
+  }
+}

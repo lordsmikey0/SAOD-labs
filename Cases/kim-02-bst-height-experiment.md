@@ -25,7 +25,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка — [`attachments/dz02-bst-height-starter.py`](attachments/dz02-bst-height-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка — [`attachments/dz02/dz02-bst-height-starter.py`](attachments/dz02/dz02-bst-height-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Реализация BST из ЛР 5 — [КИМ-05 «Бинарное дерево поиска»](../M3-trees/kim-05-bst.md); класс из ЛР рекомендуется подключить как модуль.
 - Методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md).
 - Лекция 5 «Бинарное дерево поиска, AVL-деревья».
