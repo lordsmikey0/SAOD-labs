@@ -12,7 +12,7 @@
 3) целостность embeddings_ground_truth.json — все указанные id существуют
    в CSV-файлах (самопроверка ДЗ 4);
 4) операции ЛР 2 опустошают структуры и пересекают границы роста ёмкости,
-   а заготовка ЛР 2 читает их и без решения завершается отчётом self_check.
+   а решение ЛР 2 читает их и проходит самопроверку.
 """
 from __future__ import annotations
 
@@ -38,8 +38,8 @@ SMALL_EMB = dict(n_resumes=60, n_vacancies=60, dim=12, k=5, noise=0.5)
 SMALL_TEXTS = dict(length=4_000, n_patterns=6)
 SMALL_OPS = dict(n_ops=20_000, max_size=300)
 
-LAB02_STARTER = (REPO_ROOT / "M1-intro-and-basic-structures" / "attachments"
-                 / "lab02-recursion-structures-starter.py")
+LAB02_SCRIPT = (REPO_ROOT / "M1-intro-and-basic-structures" / "attachments"
+                 / "lab02" / "lab02-recursion-structures-starter.py")
 
 
 def _sha256_by_name(paths: list[Path]) -> dict[str, str]:
@@ -205,22 +205,22 @@ def test_ops_exercise_linear_structures(tmp_path: Path) -> None:
     assert any(n & (n - 1) == 0 and n + 1 in sizes for n in sizes), "нет пары 2**k, 2**k + 1"
 
 
-def test_lab02_starter_reads_variant_ops(tmp_path: Path) -> None:
-    """Заготовка ЛР 2 читает ops варианта и сверяет вариант; без решения — отчёт, не зависание."""
+def test_lab02_reads_variant_ops(tmp_path: Path) -> None:
+    """ЛР 2 читает ops варианта, проходит самопроверку и отклоняет несовпадающий вариант."""
     created = gd.generate_ops(tmp_path, SEED, **SMALL_OPS)
     gd.write_manifest(tmp_path, 7, SEED, ["ops"], created)
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
     def run(variant: int) -> subprocess.CompletedProcess:
         return subprocess.run(
-            [sys.executable, "-O", str(LAB02_STARTER), "--variant", str(variant),
+            [sys.executable, "-O", str(LAB02_SCRIPT), "--variant", str(variant),
              "--data", str(tmp_path), "--out", str(tmp_path)],
             capture_output=True, encoding="utf-8", env=env, timeout=120)
 
     result = run(7)
-    assert result.returncode == 1
+    assert result.returncode == 0, result.stdout + result.stderr
     assert "Данные варианта 7" in result.stdout
-    assert result.stdout.count("не реализовано") == 5, result.stdout
+    assert "self_check: OK" in result.stdout
     assert "Traceback" not in result.stdout + result.stderr
 
     result = run(8)
