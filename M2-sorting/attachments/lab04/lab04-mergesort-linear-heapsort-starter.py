@@ -425,7 +425,7 @@ def run_benchmarks(seed: int) -> None:
 
                 print(f"    {algo_name:>18}: t = {elapsed:.6f} c")
 
-    plot_results(results, Path("graphs"))
+    plot_results(results, Path(__file__).resolve().parent / "graphs")
 
     # TODO: построить log-log графики (matplotlib) по каждому распределению;
     # TODO: заполнить таблицу свойств: время (лучший/средний/худший),
