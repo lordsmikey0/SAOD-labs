@@ -26,7 +26,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка — [`attachments/lab02-recursion-structures-starter.py`](attachments/lab02-recursion-structures-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка — [`attachments/lab02/lab02-recursion-structures-starter.py`](attachments/lab02/lab02-recursion-structures-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Данные варианта — генерируются командой `python scripts/generate_data.py --variant N --only ops` (см. [`scripts/generate_data.py`](../scripts/generate_data.py)): последовательности операций над стеком и деком и размеры серий `append`; заготовка читает их из `data/generated` и сверяет номер варианта по `manifest.json`.
 - Методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md).
 - Лекция 2 «Рекурсия, разделяй и властвуй, амортизированный анализ; динамический массив, связные списки, стек и дек».
