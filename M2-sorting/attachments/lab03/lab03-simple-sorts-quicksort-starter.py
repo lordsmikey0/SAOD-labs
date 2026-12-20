@@ -376,7 +376,7 @@ def main() -> None:
     self_check()
     stability_demo()
     results = run_benchmarks(seed)
-    plot_results(results, Path("."))
+    plot_results(results, Path(__file__).resolve().parent)
 
 
 if __name__ == "__main__":
