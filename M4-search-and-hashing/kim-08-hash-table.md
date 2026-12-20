@@ -26,7 +26,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка — [`attachments/lab08-hash-table-starter.py`](attachments/lab08-hash-table-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка — [`attachments/lab08/lab08-hash-table-starter.py`](attachments/lab08/lab08-hash-table-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md); генератор данных — [`scripts/generate_data.py`](../scripts/generate_data.py).
 - Лекция 8 «Хеш-таблицы».
 - Работа готовит к дополнительным практическим заданиям: хеширование ключей применяется при агрегации журналов событий в [ДЗ 3](../Cases/kim-03-astra-log-anomalies.md) и при построении индексов в [ДЗ 4](../Cases/kim-04-hh-semantic-matching.md).
