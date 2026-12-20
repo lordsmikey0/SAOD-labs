@@ -26,7 +26,7 @@
 
 ## 5. Материалы и ресурсы
 
-- Стартовая заготовка (включая генераторы данных обоих распределений по варианту) — [`attachments/lab06-search-starter.py`](attachments/lab06-search-starter.py); окружение — [`requirements.txt`](../requirements.txt).
+- Стартовая заготовка (включая генераторы данных обоих распределений по варианту) — [`attachments/lab06/lab06-search-starter.py`](attachments/lab06/lab06-search-starter.py); окружение — [`requirements.txt`](../requirements.txt).
 - Методика бенчмаркинга — [`docs/reproducibility.md`](../docs/reproducibility.md); методика верификации — [`docs/ai-verification.md`](../docs/ai-verification.md).
 - Лекция 6 «Поиск в линейных структурах».
 
