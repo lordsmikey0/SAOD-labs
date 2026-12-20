@@ -1,0 +1,33 @@
+self_check:
+  граничные случаи: OK
+  коллизии и rehash: OK
+  инварианты и сверка с эталоном dict: OK
+self_check: OK
+
+Длины цепочек: 2000 ключей, 512 бакетов
+poly_hash: max цепочка = 11, пустых бакетов = 7 из 512
+bad_hash: max цепочка = 92, пустых бакетов = 486 из 512
+
+Среднее время get и put, мкс/операция:
+  α= 0.1  n= 409
+    get  HashTable=   1.043  dict=   0.035
+    put  HashTable=   1.346  dict=   0.036
+  α=0.25  n=1024
+    get  HashTable=   1.165  dict=   0.041
+    put  HashTable=   1.444  dict=   0.058
+  α= 0.5  n=2048
+    get  HashTable=   1.269  dict=   0.045
+    put  HashTable=   1.530  dict=   0.046
+  α=0.75  n=3072
+    get  HashTable=   1.129  dict=   0.044
+    put  HashTable=   1.457  dict=   0.039
+  α= 1.0  n=4096
+    get  HashTable=   1.174  dict=   0.048
+    put  HashTable=   1.434  dict=   0.043
+  α= 2.0  n=8192
+    get  HashTable=   1.116  dict=   0.053
+    put  HashTable=   1.562  dict=   0.049
+График сохранён: lab08_poly_hash_chains.png
+График сохранён: lab08_bad_hash_chains.png
+График сохранён: lab08_get_time.png
+График сохранён: lab08_put_time.png
