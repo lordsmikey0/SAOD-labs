@@ -29,9 +29,16 @@ def poly_hash(key: str, mod: int) -> int:
     h(s) = (s[0]·P^(k-1) + s[1]·P^(k-2) + … + s[k-1]) mod mod,
     где s[i] — код символа (ord). Ожидаемое свойство: равномерное
     распределение ключей по бакетам (обосновать в отчёте).
+
+    Худший случай: O(k) - перебор каждого символа строки
+
     """
-    # TODO: реализовать по схеме Горнера, беря остаток на каждом шаге
-    raise NotImplementedError
+    h = 0
+
+    for char in key:
+        h = (h * P + ord(char)) % mod
+
+    return h
 
 
 def bad_hash(key: str, mod: int) -> int:
@@ -39,6 +46,9 @@ def bad_hash(key: str, mod: int) -> int:
 
     Все ключи с общим первым символом попадают в один бакет — используется
     в эксперименте с гистограммой длин цепочек как контрпример.
+
+    Худший случай: O(1) - обработка только первого символа
+
     """
     return (ord(key[0]) if key else 0) % mod
 
@@ -74,36 +84,98 @@ class HashTable:
 
     @property
     def load_factor(self) -> float:
-        """Коэффициент загрузки α = размер / число бакетов."""
+        """
+        Коэффициент загрузки α = размер / число бакетов.
+
+        Худший случай: O(1) - деление уже известных величин
+
+        """
         return self._size / len(self._buckets)
 
     def put(self, key: str, value: object) -> None:
         """Вставить пару или обновить значение существующего ключа.
 
         После вставки нового ключа при load_factor > max_load_factor
-        вызвать _rehash(). Средняя сложность: TODO (обосновать в отчёте).
+        вызвать _rehash().
+
+        Средняя сложность: O(1) - вычисляется индекс и производится работа
+        над небольшой цепочкой
+
+        Худший случай: O(n) - все элементы попадают в одну корзину
+
         """
-        # TODO: найти ключ в своей цепочке; обновить либо добавить пару,
-        # TODO: увеличить _size и при необходимости выполнить _rehash()
-        raise NotImplementedError
+        bucket = self._buckets[self._bucket_index(key)]
+
+        for i, (k, v) in enumerate(bucket):
+            if k == key:
+                bucket[i] = (key, value)
+                return
+
+        bucket.append((key, value))
+        self._size += 1
+
+        if self.load_factor > self._max_load_factor:
+            self._rehash()
+
 
     def get(self, key: str, default: object = None) -> object:
-        """Вернуть значение по ключу или default, если ключа нет."""
-        # TODO: просмотреть цепочку бакета ключа
-        raise NotImplementedError
+        """
+        Вернуть значение по ключу или default, если ключа нет.
+
+        Средняя сложность: O(1) - вычисляется индекс и производится работа
+        над небольшой цепочкой
+
+        Худший случай: O(n) - все элементы попадают в одну корзину
+
+        """
+        bucket = self._buckets[self._bucket_index(key)]
+
+        for k, v in bucket:
+            if k == key:
+                return v
+
+        return default
 
     def delete(self, key: str) -> None:
-        """Удалить ключ; если ключа нет — возбудить KeyError."""
-        # TODO: удалить пару из цепочки, уменьшить _size
-        raise NotImplementedError
+        """
+        Удалить ключ; если ключа нет — возбудить KeyError.
+
+        Средняя сложность: O(1) - вычисляется индекс и производится работа
+        над небольшой цепочкой
+
+        Худший случай: O(n) - все элементы попадают в одну корзину
+
+        """
+        bucket = self._buckets[self._bucket_index(key)]
+
+        for i, (k, v) in enumerate(bucket):
+            if k == key:
+                bucket.pop(i)
+                self._size -= 1
+                return
+
+        raise KeyError(key)
 
     def __len__(self) -> int:
         return self._size
 
     def _rehash(self) -> None:
-        """Удвоить число бакетов и заново распределить все пары."""
-        # TODO: создать новые бакеты и переложить пары по новым индексам
-        raise NotImplementedError
+        """
+        Удвоить число бакетов и заново распределить все пары.
+
+        Худший случай: O(n) - перенос каждого элемента ровно один раз,
+        непосредственно через append, без поиска дубликатов. Если учесть создание
+        и обход корзин, то O(m + n), где m - емкость до расширения
+
+        """
+        old_buckets = self._buckets
+
+        self._buckets = [[] for _ in range(len(old_buckets) * 2)]
+
+        for bucket in old_buckets:
+            for key, value in bucket:
+                index = self._bucket_index(key)
+                self._buckets[index].append((key,value))
 
     def chain_lengths(self) -> list[int]:
         """Длины всех цепочек — сырьё для гистограммы."""
